@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { RhythmJourneyPage } from "@/components/rhythm-journey-page";
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -11,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <RhythmJourneyPage />;
+  return null;
 }
