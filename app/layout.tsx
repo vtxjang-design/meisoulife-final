@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { absoluteUrl } from "@/lib/site";
 import { LanguageProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/components/auth-provider";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { SiteFrame } from "@/components/site-frame";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
@@ -43,11 +42,7 @@ export default function RootLayout({
       <body className="bg-ink font-sans text-white antialiased">
         <LanguageProvider>
           <AuthProvider>
-            <div className="relative min-h-screen overflow-hidden">
-              <SiteHeader />
-              <main>{children}</main>
-              <SiteFooter />
-            </div>
+            <SiteFrame>{children}</SiteFrame>
           </AuthProvider>
         </LanguageProvider>
       </body>
