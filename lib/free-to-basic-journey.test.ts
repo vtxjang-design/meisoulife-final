@@ -22,24 +22,26 @@ test("free recovery CTAs describe and preserve the existing 7-Day Recovery desti
   assert.doesNotMatch(communitySource, /getLineInviteLinks|invites\.free/);
 });
 
-test("community entry accurately routes new visitors to BASIC pricing", () => {
-  assert.match(communitySource, /href="\/pricing#basic"/);
-  assert.match(pricingSource, /id=\{plan\.key === "basic" \? "basic" : undefined\}/);
+test("community and pricing no longer offer new BASIC enrollment", () => {
+  assert.doesNotMatch(communitySource, /href="\/pricing#basic"/);
+  assert.match(pricingSource, /isNewCheckoutPlanAvailable/);
+  assert.match(pricingSource, /availablePlans/);
   assert.match(localeSource, /rhythmCTA: "BASIC会員としてコミュニティを始める"/);
   assert.match(localeSource, /rhythmCTA: "BASIC 회원으로 커뮤니티 시작하기"/);
   assert.match(localeSource, /rhythmCTA: "Join BASIC and begin the member community"/);
   assert.match(journeySource, /const BASIC_ENTRY_ROUTE = "\/pricing#basic"/);
   assert.match(journeySource, /href=\{BASIC_ENTRY_ROUTE\}/);
-  assert.equal(communitySource.indexOf('href="/pricing#basic"') < communitySource.indexOf('href="/rhythm-journey"'), true);
+  assert.match(communitySource, /href="\/rhythm-journey"/);
 });
 
-test("BASIC is primary in each locale and checkout preserves the selected language", () => {
+test("BASIC content remains localized while new checkout is closed", () => {
   assert.equal((localeSource.match(/key: "basic"/g) ?? []).length >= 3, true);
   assert.equal((localeSource.match(/orderClass: "order-1"/g) ?? []).length >= 3, true);
   assert.match(localeSource, /Daily Rhythm & Member Community/);
   assert.match(localeSource, /아침·낮·저녁 리듬/);
   assert.match(localeSource, /朝・昼・夜のリズム/);
-  assert.match(pricingSource, /<CheckoutButton\s+plan="basic"/);
+  assert.doesNotMatch(pricingSource, /<CheckoutButton\s+plan="basic"/);
+  assert.match(checkoutRouteSource, /BASIC_ENROLLMENT_CLOSED/);
   assert.match(checkoutSource, /fetch\("\/api\/stripe\/checkout"/);
   assert.match(checkoutSource, /body: JSON\.stringify\(\{ plan, next: nextDestination \|\| undefined, language \}\)/);
   assert.match(checkoutRouteSource, /language: z\.enum\(\["jp", "kr", "en"\]\)\.optional\(\)/);

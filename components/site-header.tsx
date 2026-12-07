@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthState } from "@/components/auth-provider";
 import { languageButtons, useLanguage, useSiteCopy } from "@/lib/i18n";
+import { isPublicNavigationItemVisible } from "@/lib/site-navigation";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
@@ -21,8 +22,8 @@ export function SiteHeader() {
   const mobileMenuId = "site-mobile-menu";
   const mobileMenuContainerRef = useRef<HTMLDivElement | null>(null);
   const homepageHeaderNav = useMemo(() => {
-    return isHome ? copy.header.nav.filter((item) => item.href !== "/leaders") : copy.header.nav;
-  }, [copy.header.nav, isHome]);
+    return copy.header.nav.filter((item) => isPublicNavigationItemVisible(item.href));
+  }, [copy.header.nav]);
   const programHref = plan === "inner_circle" ? "/program/inner" : plan === "growth" ? "/program/growth" : "/program/basic";
   const oneMinuteLabel = copy.header.mobileMenu.find((item) => item.href === "/#one-minute-experience")?.label ?? copy.header.nav[0]?.label ?? "1-Minute Recovery";
   const rhythmLabel = copy.header.nav[1]?.label ?? "7-Day Rhythm";
@@ -45,13 +46,15 @@ export function SiteHeader() {
     }
 
     if (isLoggedIn) {
-      return copy.header.mobileMemberTabs.map((tab) => ({
-        ...tab,
-        href: tab.href === "/program/basic" || tab.href === "/member" ? programHref : tab.href
-      }));
+      return copy.header.mobileMemberTabs
+        .map((tab) => ({
+          ...tab,
+          href: tab.href === "/program/basic" || tab.href === "/member" ? programHref : tab.href
+        }))
+        .filter((tab) => isPublicNavigationItemVisible(tab.href));
     }
 
-    return copy.header.mobileGuestTabs;
+    return copy.header.mobileGuestTabs.filter((tab) => isPublicNavigationItemVisible(tab.href));
   }, [copy.header.login, copy.header.mobileGuestTabs, copy.header.mobileMemberTabs, copy.header.myPage, isHome, isLoggedIn, oneMinuteLabel, programHref, rhythmLabel]);
   const mobileDropdownLinks = useMemo(() => {
     if (isLoggedIn) {

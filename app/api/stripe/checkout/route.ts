@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isNewCheckoutPlanAvailable } from "@/lib/checkout-availability";
 import { getPlanConfig, getPlanPriceId, getStripeClient, normalizeCheckoutPlan } from "@/lib/stripe";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -10,6 +11,7 @@ const checkoutSchema = z.object({
 });
 
 const FRIENDLY_CHECKOUT_ERROR = "決済設定を確認中です。しばらくして再度お試しください。";
+const BASIC_ENROLLMENT_CLOSED_ERROR = "BASICの新規受付は終了しました。";
 
 const STRIPE_LOCALE_BY_SITE_LANGUAGE = {
   jp: "ja",
@@ -30,9 +32,22 @@ function resolveCheckoutLanguage(request: Request, siteLanguage?: keyof typeof S
 
 export async function POST(request: Request) {
   try {
-    const stripe = getStripeClient();
     const payload = checkoutSchema.parse(await request.json());
     const checkoutPlan = normalizeCheckoutPlan(payload.plan);
+
+    if (!isNewCheckoutPlanAvailable(checkoutPlan)) {
+      return NextResponse.json(
+        {
+          error: BASIC_ENROLLMENT_CLOSED_ERROR,
+          code: "BASIC_ENROLLMENT_CLOSED"
+        },
+        {
+          status: 410
+        }
+      );
+    }
+
+    const stripe = getStripeClient();
     const config = getPlanConfig(checkoutPlan);
     const supabase = await getSupabaseServerClient();
 

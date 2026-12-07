@@ -4,12 +4,17 @@ import Link from "next/link";
 import { CheckoutButton } from "@/components/checkout-button";
 import { LineRhythmInvite } from "@/components/line-rhythm-invite";
 import { SectionHeading } from "@/components/section-heading";
+import { isNewCheckoutPlanAvailable } from "@/lib/checkout-availability";
 import { useLanguage, useSiteCopy } from "@/lib/i18n";
 
 export default function PricingPage() {
   const { language } = useLanguage();
   const copy = useSiteCopy();
   const pricing = copy.pricingPage;
+  const availablePlans = pricing.plans.filter((plan) => {
+    const checkoutPlan = plan.key === "leader" ? "growth" : plan.key === "premium" ? "inner-circle" : "basic";
+    return isNewCheckoutPlanAvailable(checkoutPlan);
+  });
 
   return (
     <div className="section-shell py-16 sm:py-24">
@@ -28,10 +33,9 @@ export default function PricingPage() {
       </div>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-3 lg:items-stretch">
-        {pricing.plans.map((plan) => (
+        {availablePlans.map((plan) => (
           <article
             key={plan.key}
-            id={plan.key === "basic" ? "basic" : undefined}
             className={`${plan.orderClass} flex h-full flex-col rounded-[24px] border p-6 shadow-[0_16px_46px_rgba(8,15,24,0.08)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_64px_rgba(8,15,24,0.14)] sm:p-7 ${plan.accentClass}`}
           >
             <div className="space-y-4">
@@ -61,17 +65,6 @@ export default function PricingPage() {
             </ul>
 
             <div className="relative z-50 mt-6">
-              {plan.key === "basic" ? (
-                <>
-                  <p className="mb-3 text-sm leading-6 text-zinc-600">{pricing.basicPaymentEmailNotice}</p>
-                  <CheckoutButton
-                    plan="basic"
-                    className="button-nowrap relative z-50 min-h-[52px] w-full cursor-pointer rounded-full bg-gold px-5 py-3 text-sm font-semibold text-ink transition hover:bg-[#e7cd92] disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {plan.cta}
-                  </CheckoutButton>
-                </>
-              ) : null}
               {plan.key === "leader" ? (
                 <CheckoutButton
                   plan="growth"

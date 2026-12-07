@@ -22,12 +22,6 @@ export default function CommunityPage() {
           <p className="text-sm uppercase tracking-[0.3em] text-gold">BASIC Membership</p>
           <h2 className="mt-3 text-2xl font-semibold text-white">{community.rhythmTitle}</h2>
           <p className="mt-4 text-sm leading-5 text-white/72">{community.rhythmDescription}</p>
-          <Link
-            href="/pricing#basic"
-            className="mt-2 inline-flex rounded-md bg-gold px-5 py-3 text-sm font-semibold text-ink transition hover:bg-[#e7cd92]"
-          >
-            {community.rhythmCTA}
-          </Link>
         </article>
         <article className="premium-card rounded-lg p-6">
           <p className="text-sm uppercase tracking-[0.3em] text-gold">Free Recovery</p>
