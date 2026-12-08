@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { notFound, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useAuthState } from "@/components/auth-provider";
 import { MembershipAccessStateView, useMembershipAccess } from "@/components/membership-guard";
@@ -32,7 +32,7 @@ import {
 } from "@/lib/guided-speech";
 import { getRhythmJourneyContent, journeyAudioMap } from "@/lib/rhythm-journey";
 import { getBasicPracticeByRouteType, getBasicPracticeBySession } from "@/lib/basic-rhythm";
-import { resolveMeditationRequiredPlan } from "@/lib/membership-access";
+import { isRetiredGatePractice, resolveMeditationRequiredPlan } from "@/lib/membership-access";
 import {
   createJapaneseEveningVoiceSession,
   getJapaneseEveningSpeechSettings,
@@ -5714,7 +5714,25 @@ export default function MeditationPage() {
         </div>
       }
     >
-      <MeditationPageContent />
+      <RetiredGateBoundary>
+        <MeditationPageContent />
+      </RetiredGateBoundary>
     </Suspense>
   );
+}
+
+function RetiredGateBoundary({ children }: { children: React.ReactNode }) {
+  const searchParams = useSearchParams();
+
+  if (
+    isRetiredGatePractice({
+      routeType: searchParams.get("type"),
+      door: searchParams.get("door"),
+      journeyMode: searchParams.get("journey") === "1"
+    })
+  ) {
+    notFound();
+  }
+
+  return children;
 }

@@ -3,6 +3,18 @@ import { isActiveMembershipStatus, type MembershipPlanKey } from "@/lib/membersh
 
 export type ProtectedMembershipPlan = Exclude<MembershipPlanKey, "free">;
 
+const RETIRED_GATE_ROUTE_TYPES = new Set([
+  "morning-affirmation",
+  "morning-energy",
+  "morning-vision",
+  "daytime-focus",
+  "daytime-rest",
+  "daytime-recharge",
+  "evening-release",
+  "evening-gratitude",
+  "evening-sleep"
+]);
+
 const PLAN_ACCESS_LEVEL: Record<MembershipPlanKey, number> = {
   free: 0,
   basic: 1,
@@ -21,6 +33,30 @@ export function hasProtectedMembershipAccess(params: {
 }) {
   const { plan, membershipStatus, requiredPlan } = params;
   return isActiveMembershipStatus(membershipStatus) && hasRequiredMembershipPlan(plan, requiredPlan);
+}
+
+export function isRetiredGatePractice(params: {
+  routeType: string | null;
+  door: string | null;
+  journeyMode: boolean;
+}) {
+  const { routeType, door, journeyMode } = params;
+
+  if (journeyMode || !routeType) {
+    return false;
+  }
+
+  if (RETIRED_GATE_ROUTE_TYPES.has(routeType)) {
+    return true;
+  }
+
+  const normalizedDoor = door === "relax" ? "rest" : door === "vitality" ? "recharge" : door;
+
+  return (
+    (routeType === "morning" && (normalizedDoor === "affirmation" || normalizedDoor === "energy" || normalizedDoor === "vision")) ||
+    (routeType === "day" && (normalizedDoor === "focus" || normalizedDoor === "rest" || normalizedDoor === "recharge")) ||
+    (routeType === "night" && (normalizedDoor === "release" || normalizedDoor === "gratitude" || normalizedDoor === "sleep"))
+  );
 }
 
 export function resolveMeditationRequiredPlan(params: {
