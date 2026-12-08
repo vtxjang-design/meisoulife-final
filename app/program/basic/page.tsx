@@ -31,17 +31,12 @@ type MembershipDebugState = {
 type DashboardLoadState = "idle" | "loading" | "ready" | "error";
 
 function BasicProgramContent() {
-  const { plan, planResolved, session, authResolved, isLoggedIn, membershipSummary, hasActiveSubscription } = useAuthState();
+  const { plan, planResolved, session, authResolved, isLoggedIn, hasActiveSubscription } = useAuthState();
   const { language } = useLanguage();
   const searchParams = useSearchParams();
   const [dashboardState, setDashboardState] = useState<DashboardState | null>(null);
   const [dashboardLoadState, setDashboardLoadState] = useState<DashboardLoadState>("loading");
   const [dashboardRetry, setDashboardRetry] = useState(0);
-  const highlightedRhythm = searchParams.get("rhythm") ?? searchParams.get("gate");
-  const defaultRhythm =
-    highlightedRhythm === "morning" || highlightedRhythm === "day" || highlightedRhythm === "night"
-      ? highlightedRhythm
-      : undefined;
   const membershipDebugEnabled = searchParams.get("membershipDebug") === "1";
   const [membershipDebug, setMembershipDebug] = useState<MembershipDebugState>({
     httpStatus: null,
@@ -278,10 +273,6 @@ function BasicProgramContent() {
           gardenGrowthMoment={dashboardState?.growthMoment}
           gardenStatus={dashboardState ? "ready" : dashboardLoadState === "error" ? "error" : "loading"}
           onGardenRetry={() => setDashboardRetry((value) => value + 1)}
-          planKey={plan}
-          membershipResolved={planResolved}
-          defaultRhythm={defaultRhythm}
-          membershipSummary={membershipSummary}
         />
         {dashboardLoadState === "error" && dashboardState ? (
           <div role="alert" className="mt-4 rounded-2xl border border-gold/30 bg-[#09131d]/84 px-4 py-3 text-sm text-white/82">

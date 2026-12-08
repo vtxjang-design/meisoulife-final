@@ -42,7 +42,7 @@ export function resolveMeditationRequiredPlan(params: {
   const basicPractice = getBasicPracticeByRouteType(routeType, "jp");
 
   if (basicPractice) {
-    return "basic" as const;
+    return "growth" as const;
   }
 
   if (routeType.startsWith("growth-week-")) {
@@ -56,15 +56,15 @@ export function resolveMeditationRequiredPlan(params: {
   const normalizedDoor = door === "relax" ? "rest" : door === "vitality" ? "recharge" : door;
 
   if (meditationType === "morning" && (normalizedDoor === "affirmation" || normalizedDoor === "energy" || normalizedDoor === "vision")) {
-    return "basic" as const;
+    return "growth" as const;
   }
 
   if (meditationType === "day" && (normalizedDoor === "focus" || normalizedDoor === "rest" || normalizedDoor === "recharge")) {
-    return "basic" as const;
+    return "growth" as const;
   }
 
   if (meditationType === "night" && (normalizedDoor === "release" || normalizedDoor === "gratitude" || normalizedDoor === "sleep")) {
-    return "basic" as const;
+    return "growth" as const;
   }
 
   return null;

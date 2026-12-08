@@ -38,7 +38,6 @@ const basicHomeEntryModule = await import(pathToFileURL(join(tempDir, "basic-hom
 const {
   BASIC_HOME_GATE_FALLBACK,
   BASIC_GARDEN_VISIBLE_MARK_CAP,
-  BASIC_HOME_SECTION_ORDER,
   getBasicGardenCountMessage,
   getBasicGardenMeaningLine,
   getBasicGardenVisualModel,
@@ -52,7 +51,6 @@ const {
 
 const basicHomeSource = readFileSync(new URL("../components/basic-home.tsx", import.meta.url), "utf8");
 const basicProgramPageSource = readFileSync(new URL("../app/program/basic/page.tsx", import.meta.url), "utf8");
-const komeiCoursePageSource = readFileSync(new URL("../app/program/basic/komei/page.tsx", import.meta.url), "utf8");
 const basicRhythmSourceForAssertions = readFileSync(new URL("./basic-rhythm.ts", import.meta.url), "utf8");
 const siteHeaderSource = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
 const globalsCssSource = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -132,63 +130,14 @@ test("shortcut links use the existing BASIC route with rhythm highlighting", () 
   assert.equal(getBasicGateShortcutHref("evening"), "/program/basic?rhythm=evening#gate-evening");
 });
 
-test("section order keeps garden and recommendation ahead of the existing BASIC course", () => {
-  assert.deepEqual(BASIC_HOME_SECTION_ORDER, ["garden", "recommendation", "course"]);
-
-  const gardenIndex = basicHomeSource.indexOf("data-basic-garden");
-  const recommendationIndex = basicHomeSource.indexOf("data-basic-recommendation");
-  const courseIndex = basicHomeSource.indexOf("data-basic-course");
-
-  assert.notEqual(gardenIndex, -1);
-  assert.notEqual(recommendationIndex, -1);
-  assert.notEqual(courseIndex, -1);
-  assert.ok(gardenIndex < recommendationIndex);
-  assert.ok(recommendationIndex < courseIndex);
-});
-
-test("recovery garden is rendered once and localized for JP KR and EN", () => {
+test("BASIC renders only the recovery garden in JP KR and EN", () => {
   assert.equal((basicHomeSource.match(/data-basic-garden\n/g) ?? []).length, 1);
+  assert.match(basicHomeSource, /data-basic-garden-only/);
   assert.match(basicHomeSource, /MY RECOVERY GARDEN/);
   assert.match(basicHomeSource, /私のリカバリーガーデン/);
   assert.match(basicHomeSource, /나의 리커버리 가든/);
-});
-
-test("BASIC presents the optional Komei course without making it a required path", () => {
-  assert.equal((basicHomeSource.match(/data-basic-komei-course/g) ?? []).length, 1);
-  assert.match(basicHomeSource, /光明チャクラコース/);
-  assert.match(basicHomeSource, /data-basic-komei-details-link/);
-  assert.match(basicHomeSource, /href="\/program\/basic\/komei"/);
-  assert.doesNotMatch(basicHomeSource, /\{copy\.komeiPrice\}/);
-  assert.match(komeiCoursePageSource, /133,000円/);
-  assert.match(komeiCoursePageSource, /MeisoLife BASICの月額会費とは別料金/);
-  assert.match(komeiCoursePageSource, /MeisoLife・ILCHI Brain Yoga/);
-  assert.match(komeiCoursePageSource, /<MembershipGuard requiredPlan="basic" showLogout=\{false\}>/);
-  assert.match(komeiCoursePageSource, /data-komei-program-journey/);
-  assert.match(komeiCoursePageSource, /事前トレーニング/);
-  assert.match(komeiCoursePageSource, /光明セッション/);
-  assert.match(komeiCoursePageSource, /補習トレーニング/);
-  assert.match(komeiCoursePageSource, /data-komei-testimonials/);
-  assert.equal((komeiCoursePageSource.match(/source: "長野地域・参加者 A"|source: "東京地域・参加者 B"/g) ?? []).length, 2);
-  assert.match(komeiCoursePageSource, /長野地域/);
-  assert.match(komeiCoursePageSource, /東京地域/);
-  assert.doesNotMatch(komeiCoursePageSource, /松本スタジオ|吉祥寺スタジオ|Matsumoto studio|Kichijoji studio/);
-  assert.match(komeiCoursePageSource, /すべての方に同じ結果を保証するものではありません/);
-  assert.match(komeiCoursePageSource, /data-komei-connections/);
-  assert.match(komeiCoursePageSource, /data-komei-studio-link/);
-  assert.match(komeiCoursePageSource, /https:\/\/ilchibrainyoga\.com\/studio\//);
-  assert.match(komeiCoursePageSource, /data-komei-consultation-link/);
-  assert.match(komeiCoursePageSource, /https:\/\/lin\.ee\/z8Lzvvs/);
-  assert.match(komeiCoursePageSource, /target="_blank"/);
-  assert.match(komeiCoursePageSource, /rel="noopener noreferrer"/);
-  assert.doesNotMatch(komeiCoursePageSource, /TEL\s*\d|電話番号/);
-  assert.doesNotMatch(basicHomeSource, /光ブコトレーニング/);
-});
-
-test("a Garden load failure keeps the rest of BASIC available after login", () => {
-  assert.match(basicProgramPageSource, /gardenStatus=\{dashboardState \? "ready" : dashboardLoadState === "error" \? "error" : "loading"\}/);
-  assert.match(basicHomeSource, /data-basic-garden-unavailable=\{gardenStatus\}/);
-  assert.match(basicHomeSource, /The rest of BASIC remains available/);
-  assert.match(basicHomeSource, /data-basic-komei-course/);
+  assert.doesNotMatch(basicHomeSource, /data-basic-recommendation|data-basic-course|data-basic-komei-course/);
+  assert.doesNotMatch(basicHomeSource, /href=\{door\.href\}|\/program\/basic\/komei/);
 });
 
 test("garden statistics use explicit visit-day and recovery-record labels in all three languages", () => {
@@ -269,45 +218,6 @@ test("garden copy and source do not invent percentages or noisy leveling languag
   assert.doesNotMatch(basicHomeSource, /next level|progress percentage/i);
 });
 
-test("recommended gate uses the dedicated recommendation marker and keeps the same route helper", () => {
-  assert.match(basicHomeSource, /data-basic-recommendation-primary="true"/);
-  assert.match(basicHomeSource, /router\.prefetch\(getBasicGateShortcutHref\(gate\.key\)\)/);
-  assert.match(basicHomeSource, /handleGateCardClick\(event, gate\.key, href\)/);
-});
-
-test("compact gate dock keeps exactly three high-level gate options with the existing routes", () => {
-  assert.match(basicHomeSource, /data-basic-gate-dock="desktop"/);
-  assert.match(basicHomeSource, /data-basic-gate-dock="mobile"/);
-  assert.match(basicHomeSource, /data-basic-gate-dock-segment=\{gate\.key\}/);
-  assert.match(basicHomeSource, /data-basic-gate-dock-primary=\{gate\.key\}/);
-  assert.match(basicHomeSource, /data-basic-gate-dock-alternative=\{gate\.key\}/);
-  assert.match(basicHomeSource, /getBasicGateShortcutHref\(gate\.key\)/);
-  assert.equal(getBasicGateShortcutHref("morning"), "/program/basic?rhythm=morning#gate-morning");
-  assert.equal(getBasicGateShortcutHref("daytime"), "/program/basic?rhythm=daytime#gate-daytime");
-  assert.equal(getBasicGateShortcutHref("evening"), "/program/basic?rhythm=evening#gate-evening");
-});
-
-test("desktop gate dock preserves chronological order while mobile keeps recommendation-first alternatives", () => {
-  assert.match(basicHomeSource, /data-basic-gate-order=\{index\}/);
-  assert.match(basicHomeSource, /const alternativeGateKeys = useMemo\(\(\) => getAlternativeBasicGateKeys\(currentGateKey\), \[currentGateKey\]\)/);
-  assert.match(basicHomeSource, /gates\s*\.filter\(\(gate\) => gate\.key === currentGateKey\)/);
-  assert.match(basicHomeSource, /alternativeGateKeys\.map\(\(gateKey\) => \{/);
-});
-
-test("mobile alternative gate layout stacks below 400px and avoids truncating official gate names", () => {
-  assert.match(basicHomeSource, /className="grid grid-cols-1 gap-2 min-\[400px\]:grid-cols-2"/);
-  assert.doesNotMatch(
-    basicHomeSource,
-    /<p className="mt-\[[0-9]+px\] text-\[[0-9.]+rem\] font-(?:medium|semibold) leading-tight[^"]*truncate[^"]*">\s*\{isPending \? copy\.movingToGate : gate\.title\}/
-  );
-});
-
-test("gate dock keeps the refined compact height targets on desktop and mobile", () => {
-  assert.match(basicHomeSource, /className="grid min-h-\[76px\] grid-cols-3"/);
-  assert.match(basicHomeSource, /className=\{`group relative flex min-h-\[84px\] min-w-0 items-center gap-3 overflow-hidden rounded-\[16px\]/);
-  assert.match(basicHomeSource, /className=\{`group relative flex min-h-\[54px\] min-w-0 items-center gap-2 rounded-\[14px\]/);
-});
-
 test("garden illustration keeps the refined mobile and desktop scale values", () => {
   assert.match(basicHomeSource, /w-\[clamp\(8\.85rem,40vw,10\.9rem\)\] shrink-0/);
   assert.match(basicHomeSource, /renderGardenSvg\("w-\[clamp\(8\.85rem,40vw,10\.9rem\)\] max-w-\[10\.9rem\]", "inset-x-\[8%\] top-\[8%\] h-\[4\.8rem\] blur-\[26px\]"\)/);
@@ -331,34 +241,6 @@ test("garden label stays on one line on mobile and garden stats use one shared s
     basicHomeSource,
     /className="flex min-w-0 flex-col justify-center border-l border-white\/\[0\.05\] px-3 py-\[10px\] sm:px-4 sm:py-\[11px\] lg:px-5 lg:py-3"/
   );
-});
-
-test("compact gate dock removes long descriptions while detailed BASIC Rhythm descriptions remain below", () => {
-  const recommendationSection = basicHomeSource.slice(
-    basicHomeSource.indexOf('data-basic-recommendation'),
-    basicHomeSource.indexOf('data-basic-course')
-  );
-
-  assert.doesNotMatch(recommendationSection, /copy\.gateSummaries\[gate\.key\]/);
-  assert.doesNotMatch(recommendationSection, /copy\.gateSummaries\[gateKey\]/);
-  assert.match(basicHomeSource, /<p className="mt-2 text-sm leading-6 text-\[rgba\(242,248,252,0\.78\)\]">\{copy\.gateSummaries\[gate\.key\]\}<\/p>/);
-});
-
-test("compact gate dock keeps one interactive element per option with no nested button", () => {
-  const recommendationSection = basicHomeSource.slice(
-    basicHomeSource.indexOf('data-basic-recommendation'),
-    basicHomeSource.indexOf('data-basic-course')
-  );
-
-  assert.doesNotMatch(recommendationSection, /<button/);
-  assert.match(recommendationSection, /<Link/);
-  assert.match(recommendationSection, /aria-disabled=\{anotherPending\}/);
-});
-
-test("localized recommendation copy remains available in JP KR and EN", () => {
-  assert.match(basicHomeSource, /recommendationBadge: "今のおすすめ"/);
-  assert.match(basicHomeSource, /recommendationBadge: "지금의 추천"/);
-  assert.match(basicHomeSource, /recommendationBadge: "Recommended now"/);
 });
 
 test("daytime gate label no longer uses the sun emoji", () => {
@@ -386,7 +268,7 @@ test("BASIC records a visit before rendering server-confirmed progress and keeps
 test("a failed initial Garden request renders an explicit unavailable state instead of fabricated zero counters", () => {
   assert.match(basicProgramPageSource, /useState<DashboardState \| null>\(null\)/);
   assert.match(basicProgramPageSource, /dashboardLoadState === "error" && dashboardState/);
-  assert.match(basicHomeSource, /We could not load your Garden progress\. The rest of BASIC remains available\./);
+  assert.match(basicHomeSource, /We could not load your Garden progress\. Please try again in a moment\./);
   assert.match(basicHomeSource, /gardenStatus !== "ready"/);
 });
 
